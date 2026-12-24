@@ -1,6 +1,7 @@
 use pkg_config::Error;
 use std::env;
 use std::path::PathBuf;
+use std::process::Command;
 use std::sync::Mutex;
 
 static LOCK: Mutex<()> = Mutex::new(());
@@ -94,6 +95,57 @@ fn output_ok() {
         .include_paths
         .contains(&PathBuf::from("/usr/include/valgrind")));
     assert!(lib.include_paths.contains(&PathBuf::from("/usr/foo")));
+}
+
+#[test]
+fn undefined_is_not_short_u() {
+    let _g = LOCK.lock();
+    reset();
+
+    if env::var_os("PKG_CONFIG_RS_TEST_CHILD").is_some() {
+        pkg_config::Config::new()
+            .env_metadata(false)
+            .probe("undefined")
+            .unwrap();
+        return;
+    }
+
+    let output = Command::new(env::current_exe().unwrap())
+        .args([
+            "undefined_is_not_short_u",
+            "--exact",
+            "--nocapture",
+            "--test-threads=1",
+        ])
+        .env("PKG_CONFIG_RS_TEST_CHILD", "1")
+        .env("PKG_CONFIG_PATH", env::current_dir().unwrap().join("tests"))
+        .env_remove("TARGET")
+        .env_remove("HOST")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+
+    assert!(
+        output.status.success(),
+        "child test failed\nstdout:\n{stdout}\nstderr:\n{stderr}"
+    );
+    assert!(
+        stdout.contains("cargo:rustc-link-lib=undefined"),
+        "child did not probe the fixture\nstdout:\n{stdout}"
+    );
+    assert!(
+        stdout.contains("cargo:rustc-link-arg=-Wl,-undefined,dynamic_lookup"),
+        "missing -undefined metadata\nstdout:\n{stdout}"
+    );
+    assert!(
+        stdout.contains("cargo:rustc-link-arg=-Wl,-u,foo_init"),
+        "missing genuine -u metadata\nstdout:\n{stdout}"
+    );
+    assert!(
+        !stdout.contains("cargo:rustc-link-arg=-Wl,-u,ndefined"),
+        "-undefined was incorrectly parsed as -u + ndefined\nstdout:\n{stdout}"
+    );
 }
 
 #[test]

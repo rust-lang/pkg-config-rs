@@ -1,0 +1,4 @@
+Name: undefined
+Description: Test macOS undefined-symbol linker flags
+Version: 1.0
+Libs: -L/opt/undefined/lib -lundefined -undefined dynamic_lookup -ufoo_init
