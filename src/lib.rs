@@ -917,7 +917,7 @@ impl Library {
         // Handle single-character arguments like `-I/usr/include`
         let parts = words
             .iter()
-            .filter(|l| l.len() > 2)
+            .filter(|l| l.len() > 2 && l.as_str() != "-undefined")
             .map(|arg| (&arg[0..2], &arg[2..]));
         for (flag, val) in parts {
             match flag {
