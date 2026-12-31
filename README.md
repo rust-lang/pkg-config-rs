@@ -59,6 +59,30 @@ This crate will allow `pkg-config` to be used in cross-compilation if
 that enabling use of `pkg-config` in cross-compilation without appropriate
 sysroot and search paths set is likely to break builds.
 
+For example, suppose an ARM sysroot contains the target's ALSA development
+files, including `usr/lib/arm-linux-gnueabihf/pkgconfig/alsa.pc`. To use the
+host's `pkg-config` with that sysroot:
+
+```sh
+sysroot=/opt/arm-sysroot
+TARGET_PKG_CONFIG_SYSROOT_DIR="$sysroot" \
+TARGET_PKG_CONFIG_LIBDIR="$sysroot/usr/lib/arm-linux-gnueabihf/pkgconfig" \
+TARGET_PKG_CONFIG_PATH="" \
+cargo build --target armv7-unknown-linux-gnueabihf
+```
+
+`LIBDIR` replaces the default search directories. Clearing the target's
+`PKG_CONFIG_PATH` keeps host paths from taking precedence. The sysroot
+adjusts the include and library paths returned by `pkg-config`.
+
+If your toolchain provides a wrapper that already sets up the sysroot and
+search paths, select it for target dependencies instead:
+
+```sh
+TARGET_PKG_CONFIG=arm-linux-gnueabihf-pkg-config \
+cargo build --target armv7-unknown-linux-gnueabihf
+```
+
 Some Rust sys crates support building vendored libraries from source, which may
 be a work around for lack of cross-compilation support in `pkg-config`.
 
