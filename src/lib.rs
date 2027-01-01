@@ -956,7 +956,7 @@ impl Library {
                     self.libs.push(val.to_string());
                 }
                 "-D" => {
-                    let mut iter = val.split('=');
+                    let mut iter = val.splitn(2, '=');
                     self.defines.insert(
                         iter.next().unwrap().to_owned(),
                         iter.next().map(|s| s.to_owned()),
