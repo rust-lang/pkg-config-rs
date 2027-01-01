@@ -116,6 +116,9 @@ fn escapes() {
         Some(&Some("ESCAPED IDENTIFIER".to_owned()))
     );
     assert_eq!(lib.defines.get("FOX"), Some(&Some("🦊".to_owned())));
+    assert_eq!(lib.defines.get("FOO"), Some(&Some("a=b".to_owned())));
+    assert_eq!(lib.defines.get("BARE"), Some(&None));
+    assert_eq!(lib.defines.get("EMPTY"), Some(&Some(String::new())));
 }
 
 #[test]
